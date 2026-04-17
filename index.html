@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>江山汇全域整合小程序 V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #ffffff;
+  --bg2: #f5f5f7;
+  --surface: #ffffff;
+  --border: #eeeeee;
+  --text: #1d1d1f;
+  --text2: #6e6e73;
+  --text3: #86868b;
+  --accent: #0071e3;
+  --accent2: #c9a96e;
+  --gold: linear-gradient(135deg, #c9a96e, #e8c89a);
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --tab-height: 56px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: hidden;
+  padding-bottom: calc(var(--tab-height) + var(--safe-bottom) + 10px);
+}
+img { max-width: 100%; display: block; }
+button { border: none; background: none; cursor: pointer; font-family: inherit; }
+
+/* ===== TAB BAR ===== */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  height: calc(var(--tab-height) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: rgba(255,255,255,0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 1000;
+}
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--text3);
+  font-size: 10px;
+  transition: all 0.2s;
+  position: relative;
+  padding: 6px 0;
+}
+.tab-item.active { color: var(--accent); }
+.tab-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 0 0 3px 3px;
+}
+.tab-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+.tab-label {
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.page {
+  display: none;
+  min-height: 100vh;
+  padding-bottom: 20px;
+}
+.page.active { display: block; }
+
+/* ===== 首页 ===== */
+.home-header {
+  background: linear-gradient(135deg, #faf6f0, #f5efe5);
+  padding: 12px 16px 0;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.home-header-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.home-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #8b6914;
+  flex: 1;
+  letter-spacing: 2px;
+}
+.home-search {
+  background: #fff;
+  border: 1px solid #e8dcc8;
+  border-radius: 20px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+  font-size: 13px;
+  width: 100%;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.home-search-icon { font-size: 14px; color: #ccc; }
+
+/* Banner 轮播 */
+.banner-section {
+  background: #fff;
+  padding: 0 16px 16px;
+}
+.banner-slider {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16/9;
+}
+.banner-track {
+  display: flex;
+  transition: transform 0.4s ease;
+  height: 100%;
+}
+.banner-slide {
+  min-width: 100%;
+  height: 100%;
+  position: relative;
+}
+.banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: linear-gradient(135deg, #2a4a6a, #1a3a5a);
+}
+.banner-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 14px 14px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  color: #fff;
+}
+.banner-tag {
+  display: inline-block;
+  background: rgba(201,169,110,0.9);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #1a1a2e;
+}
+.banner-title {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.banner-dots {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  display: flex;
+  gap: 5px;
+}
+.banner-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  transition: all 0.3s;
+}
+.banner-dot.active {
+  width: 16px;
+  border-radius: 3px;
+  background: #c9a96e;
+}
+
+/* 快捷入口网格 */
+.quick-entry {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 16px;
+  background: #fff;
+}
+.quick-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.quick-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.quick-name {
+  font-size: 11px;
+  color: var(--text2);
+  text-align: center;
+}
+
+/* 推荐内容 */
+.recommend-section {
+  padding: 0 16px;
+}
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.section-title .more {
+  font-size: 12px;
+  color: var(--text3);
+  font-weight: 400;
+}
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.product-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.product-card:hover { transform: translateY(-2px); }
+.product-img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: var(--bg2);
+}
+.product-info {
+  padding: 10px;
+}
+.product-name {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.product-price {
+  color: #e54d42;
+  font-size: 15px;
+  font-weight: 600;
+}
+.product-price .original {
+  font-size: 10px;
+  color: var(--text3);
+  text-decoration: line-through;
+  font-weight: 400;
+  margin-left: 4px;
+}
+.product-tag {
+  font-size: 9px;
+  background: #fff0f0;
+  color: #e54d42;
+  padding: 2px 5px;
+  border-radius: 3px;
+}
+
+/* ===== 精选（商城）页 ===== */
+/* 顶部搜索 */
+.shop-header {
+  background: #fff;
+  padding: 12px 16px;
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 0 var(--border);
+}
+.shop-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.shop-search {
+  flex: 1;
+  background: var(--bg2);
+  border-radius: 20px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text3);
+  font-size: 13px;
+}
+.shop-search-icon { font-size: 14px; }
+.shop-header-btn {
+  font-size: 20px;
+  color: var(--text2);
+  padding: 4px;
+}
+
+/* 商城主体 */
+.shop-body {
+  display: flex;
+  min-height: calc(100vh - 60px);
+}
+/* 左侧分类导航 */
+.category-nav {
+  width: 80px;
+  background: var(--bg2);
+  flex-shrink: 0;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+}
+.category-item {
+  padding: 14px 10px;
+  font-size: 12px;
+  color: var(--text2);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+  line-height: 1.4;
+}
+.category-item.active {
+  background: #fff;
+  color: var(--accent);
+  font-weight: 600;
+  border-left-color: var(--accent);
+}
+.category-item:hover:not(.active) {
+  background: rgba(0,113,227,0.05);
+}
+/* 右侧商品列表 */
+.product-list {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+}
+.category-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 10px;
+  padding-left: 4px;
+}
+.shop-product-card {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.shop-product-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.shop-product-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.shop-product-name {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.shop-product-desc {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 3px;
+}
+.shop-product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.shop-product-price {
+  color: #e54d42;
+  font-size: 14px;
+  font-weight: 600;
+}
+.shop-add-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== 购物车页 ===== */
+.cart-header {
+  background: #fff;
+  padding: 16px;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 0 var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.cart-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+.cart-edit {
+  font-size: 13px;
+  color: var(--accent);
+}
+.cart-body {
+  padding: 12px 16px;
+}
+.cart-empty {
+  text-align: center;
+  padding: 60px 0;
+}
+.cart-empty-icon {
+  font-size: 60px;
+  margin-bottom: 16px;
+}
+.cart-empty-text {
+  font-size: 14px;
+  color: var(--text3);
+  margin-bottom: 20px;
+}
+.cart-empty-btn {
+  display: inline-block;
+  padding: 10px 30px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.cart-store {
+  margin-bottom: 16px;
+}
+.cart-store-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.cart-store-icon { font-size: 16px; }
+.cart-store-name {
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+.cart-item {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.cart-checkbox {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 25px;
+  transition: all 0.2s;
+}
+.cart-checkbox.checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+}
+.cart-item-img {
+  width: 75px;
+  height: 75px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--bg2);
+  flex-shrink: 0;
+}
+.cart-item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.cart-item-name {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.4;
+  margin-bottom: 4px;
+}
+.cart-item-sku {
+  font-size: 11px;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.cart-item-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+}
+.cart-item-price {
+  color: #e54d42;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cart-qty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.qty-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: var(--text2);
+}
+.qty-num {
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+/* 购物车底部 */
+.cart-footer {
+  position: fixed;
+  bottom: calc(var(--tab-height) + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  padding: 10px 16px;
+  padding-bottom: calc(10px + var(--safe-bottom));
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+}
+.cart-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cart-footer-checkbox {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.cart-footer-checkbox.checked {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+}
+.cart-total-text {
+  font-size: 12px;
+  color: var(--text2);
+}
+.cart-total-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: #e54d42;
+}
+.cart-checkout-btn {
+  padding: 10px 24px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ===== 服务页（参考DeepSeek风格） ===== */
+.service-header {
+  background: #fff;
+  padding: 16px 16px 8px;
+  padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  box-shadow: 0 1px 0 var(--border);
+}
+.service-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.service-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1e2a1f;
+}
+.service-title-more {
+  font-size: 13px;
+  color: #8b9a6e;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.service-body {
+  padding: 12px 16px 20px;
+  background: #f8f8f8;
+}
+.service-category {
+  background: #fff;
+  border-radius: 24px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+}
+.category-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 6px;
+  font-weight: 700;
+  font-size: 16px;
+  color: #2b5e3b;
+  border-left: 4px solid #2b5e3b;
+  margin-left: 12px;
+  margin-right: 12px;
+}
+.category-header-icon {
+  font-size: 18px;
+}
+.category-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px 14px;
+}
+.cat-item {
+  background: #f8faf5;
+  border-radius: 40px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2c5a2a;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.cat-item:active { transform: scale(0.96); }
+.cat-item-icon {
+  font-size: 16px;
+}
+.service-banner {
+  background: linear-gradient(135deg, #2b5e3b 0%, #1d3e2a 100%);
+  border-radius: 24px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 12px rgba(43,94,59,0.2);
+}
+.service-banner-icon {
+  font-size: 44px;
+}
+.service-banner-info { flex: 1; }
+.service-banner-title {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.service-banner-desc {
+  color: rgba(255,255,255,0.8);
+  font-size: 12px;
+}
+.service-banner-arrow {
+  color: rgba(255,255,255,0.6);
+  font-size: 18px;
+}
+
+/* ===== 我的页 ===== */
+.profile-header {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  padding: 20px 16px;
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+}
+.profile-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.profile-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  border: 2px solid rgba(255,255,255,0.2);
+}
+.profile-info { flex: 1; }
+.profile-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.profile-id {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+.profile-actions {
+  display: flex;
+  gap: 8px;
+}
+.profile-action-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 16px;
+}
+/* 会员卡片 */
+.member-card {
+  background: var(--gold);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.member-icon { font-size: 28px; }
+.member-info { flex: 1; }
+.member-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 2px;
+}
+.member-desc {
+  font-size: 11px;
+  color: rgba(26,26,46,0.7);
+}
+.member-btn {
+  padding: 6px 14px;
+  background: rgba(26,26,46,0.15);
+  border-radius: 15px;
+  font-size: 12px;
+  color: #1a1a2e;
+  font-weight: 600;
+}
+/* 订单入口 */
+.order-section {
+  background: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 16px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.order-title {
+  font-size: 14px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.order-icons {
+  display: flex;
+  gap: 16px;
+}
+.order-icon-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+}
+.order-icon {
+  font-size: 24px;
+}
+.order-icon-name {
+  font-size: 10px;
+  color: var(--text2);
+}
+.order-badge {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  min-width: 16px;
+  height: 16px;
+  background: #e54d42;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+}
+.order-more {
+  font-size: 14px;
+  color: var(--text3);
+}
+/* 功能列表 */
+.func-section {
+  background: #fff;
+  margin: 0 16px 12px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.func-item {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.func-item:last-child { border-bottom: none; }
+.func-item:hover { background: var(--bg2); }
+.func-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  margin-right: 12px;
+}
+.func-info { flex: 1; }
+.func-name {
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.func-desc {
+  font-size: 11px;
+  color: var(--text3);
+}
+.func-arrow {
+  font-size: 14px;
+  color: var(--text3);
+}
+/* 整合状态 */
+.integration-section {
+  background: #fff;
+  margin: 0 16px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.integration-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.integration-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.integration-badge {
+  font-size: 10px;
+  background: rgba(0,113,227,0.1);
+  color: var(--accent);
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.integration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+.integration-item {
+  background: #fff;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.integration-item:hover { background: var(--bg2); }
+.integration-status {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34c759;
+}
+.integration-name {
+  font-size: 12px;
+  color: var(--text);
+}
+.integration-tag {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(201,169,110,0.15);
+  color: var(--accent2);
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 2000;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+.modal-overlay.active { display: flex; }
+.modal-content {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  width: 100%;
+  max-width: 430px;
+  max-height: 85vh;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  background: #ddd;
+  border-radius: 2px;
+  margin: 12px auto 0;
+}
+.modal-header {
+  padding: 16px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+}
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.modal-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  font-size: 20px;
+  color: var(--text3);
+}
+.modal-body {
+  padding: 16px;
+}
+
+/* 钱包面板 */
+.wallet-panel {
+  padding: 20px;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+}
+.wallet-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.wallet-symbol {
+  font-size: 16px;
+  color: #c9a96e;
+}
+.wallet-amount {
+  font-size: 32px;
+  font-weight: 700;
+  color: #fff;
+}
+.wallet-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 16px;
+}
+.wallet-actions {
+  display: flex;
+  gap: 10px;
+}
+.wallet-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.wallet-btn-primary {
+  background: var(--gold);
+  color: #1a1a2e;
+}
+.wallet-btn-secondary {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+.wallet-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.wallet-card {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.wallet-card-icon { font-size: 20px; margin-bottom: 4px; }
+.wallet-card-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+}
+.wallet-card-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* 平台详情页 */
+.platform-detail {
+  padding: 20px 16px;
+}
+.platform-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.platform-hero-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+}
+.platform-hero-info { flex: 1; }
+.platform-hero-name {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.platform-hero-desc {
+  font-size: 13px;
+  color: var(--text2);
+}
+.platform-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.platform-feature {
+  background: var(--bg2);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.platform-feature-icon {
+  font-size: 24px;
+}
+.platform-feature-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.platform-jump-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 25px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* 已删除：.integration-section, .integration-header, .integration-title, .integration-badge, .integration-grid, .integration-item, .integration-status, .integration-name, .integration-tag */
+</style>
+</head>
+<body>
+
+<!-- ===== TAB BAR ===== -->
+<div class="tab-bar">
+  <div class="tab-item active" onclick="switchTab('home')">
+    <span class="tab-icon">🏠</span>
+    <span class="tab-label">首页</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('shop')">
+    <span class="tab-icon">🛍️</span>
+    <span class="tab-label">精选</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('service')">
+    <span class="tab-icon">📋</span>
+    <span class="tab-label">服务</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('cart')">
+    <span class="tab-icon">🛒</span>
+    <span class="tab-label">购物车</span>
+  </div>
+  <div class="tab-item" onclick="switchTab('profile')">
+    <span class="tab-icon">👤</span>
+    <span class="tab-label">我的</span>
+  </div>
+</div>
+
+<!-- ===== 首页 ===== -->
+<div id="page-home" class="page active">
+  <div class="home-header">
+    <div class="home-header-top">
+      <div class="home-title">江山汇</div>
+    </div>
+    <div class="home-search" onclick="showSearch()">
+      <span class="home-search-icon">🔍</span>
+      <span>搜索江山汇商品和服务</span>
+    </div>
+  </div>
+
+  <div class="banner-section">
+    <!-- Banner 轮播 -->
+    <div class="banner-slider">
+      <div class="banner-track" id="bannerTrack">
+        <div class="banner-slide">
+          <div class="banner-img" style="background:linear-gradient(135deg,#1a3a5a,#2a5a8a)">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:20px;">
+              <div style="font-size:40px;margin-bottom:10px;">🏞️</div>
+              <div style="font-size:20px;font-weight:700;margin-bottom:6px;">山林溪 · 即将绽放</div>
+              <div style="font-size:13px;opacity:0.8;">2026年4月 宁波横溪 1500亩文旅度假区</div>
+            </div>
+          </div>
+          <div class="banner-overlay">
+            <div class="banner-tag">开业预告</div>
+            <div class="banner-title">山林溪 · 室内冲浪 · 日式温泉</div>
+          </div>
+        </div>
+        <div class="banner-slide">
+          <div class="banner-img" style="background:linear-gradient(135deg,#5a3a2a,#8a5a3a)">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:20px;">
+              <div style="font-size:40px;margin-bottom:10px;">🌿</div>
+              <div style="font-size:20px;font-weight:700;margin-bottom:6px;">普罗农场 · 新鲜直供</div>
+              <div style="font-size:13px;opacity:0.8;">有机蔬菜 当日采摘 当日送达</div>
+            </div>
+          </div>
+          <div class="banner-overlay">
+            <div class="banner-tag" style="background:rgba(42,138,90,0.9);">农场直供</div>
+            <div class="banner-title">普罗农场春季新品上架</div>
+          </div>
+        </div>
+        <div class="banner-slide">
+          <div class="banner-img" style="background:linear-gradient(135deg,#3a2a5a,#5a4a8a)">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-align:center;padding:20px;">
+              <div style="font-size:40px;margin-bottom:10px;">🎭</div>
+              <div style="font-size:20px;font-weight:700;margin-bottom:6px;">WAN友引力 · 精彩活动</div>
+              <div style="font-size:13px;opacity:0.8;">邻里活动 票务预订</div>
+            </div>
+          </div>
+          <div class="banner-overlay">
+            <div class="banner-tag" style="background:rgba(122,42,122,0.9);">活动</div>
+            <div class="banner-title">本月社区活动一览</div>
+          </div>
+        </div>
+      </div>
+      <div class="banner-dots" id="bannerDots">
+        <div class="banner-dot active" onclick="goBanner(0)"></div>
+        <div class="banner-dot" onclick="goBanner(1)"></div>
+        <div class="banner-dot" onclick="goBanner(2)"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷入口 -->
+  <div class="quick-entry">
+    <div class="quick-item" onclick="openPlatform(2)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#f0f4ff,#e0e8ff)">🏡</div>
+      <div class="quick-name">物业服务</div>
+    </div>
+    <div class="quick-item" onclick="openPlatform(1)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#f0fff0,#e0ffe0)">🌿</div>
+      <div class="quick-name">农场直供</div>
+    </div>
+    <div class="quick-item" onclick="openPlatform(3)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#fff8f0,#ffe8d0)">🎁</div>
+      <div class="quick-name">严选团购</div>
+    </div>
+    <div class="quick-item" onclick="openPlatform(0)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#f0f8ff,#d0e8ff)">🏢</div>
+      <div class="quick-name">房屋租售</div>
+    </div>
+    <div class="quick-item" onclick="openPlatform(5)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#fff0f8,#ffe0f0)">🎭</div>
+      <div class="quick-name">活动票务</div>
+    </div>
+    <div class="quick-item" onclick="openPlatform(4)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#c9a96e,#e8c89a)">💎</div>
+      <div class="quick-name">江山汇</div>
+    </div>
+    <div class="quick-item" onclick="switchTab('cart')">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#fff0f0,#ffe0e0)">🛒</div>
+      <div class="quick-name">购物车</div>
+    </div>
+    <div class="quick-item" onclick="openPlatform(4)">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#f8f8f8,#e8e8e8)">📍</div>
+      <div class="quick-name">地址管理</div>
+    </div>
+    <div class="quick-item" onclick="switchTab('service')">
+      <div class="quick-icon" style="background:linear-gradient(135deg,#f0f8f8,#e0f0f0)">更多</div>
+      <div class="quick-name">全部服务</div>
+    </div>
+  </div>
+
+  <!-- 推荐商品 -->
+  <div class="recommend-section" style="margin-top:16px;">
+    <div class="section-title">
+      <span>精选推荐</span>
+      <span class="more">查看更多 ›</span>
+    </div>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;">🥬</div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">有机小青菜 约500g 当日采摘 新鲜直供</div>
+          <div class="product-bottom">
+            <div class="product-price">¥12.8</div>
+            <div class="product-tag">爆款</div>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;">🍊</div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">阳光橙 精选A级 约2.5kg 农场直发</div>
+          <div class="product-bottom">
+            <div class="product-price">¥29.9</div>
+            <div class="product-tag">热卖</div>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;">🏄</div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">山林溪室内冲浪 体验券 平日特惠</div>
+          <div class="product-bottom">
+            <div class="product-price">¥98</div>
+            <div class="product-tag">新品</div>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#fce4ec,#f8bbd0)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;">♨️</div>
+        </div>
+        <div class="product-info">
+          <div class="product-name">日式温泉体验 成人票 含餐食套餐</div>
+          <div class="product-bottom">
+            <div class="product-price">¥168</div>
+            <div class="product-tag">推荐</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 山林溪专区 Banner -->
+  <div class="recommend-section" style="margin-top:20px;">
+    <div class="service-banner" onclick="showShanlinxi()">
+      <div class="service-banner-icon">🏞️</div>
+      <div class="service-banner-info">
+        <div class="service-banner-title">山林溪 · 即将绽放</div>
+        <div class="service-banner-desc">室内冲浪 · 日式温泉 · 餐饮住宿 · 2026年4月开业</div>
+      </div>
+      <div style="color:#c9a96e;font-size:14px;">›</div>
+    </div>
+  </div>
+  <div style="height:20px"></div>
+</div>
+
+<!-- ===== 精选（商城）页 ===== -->
+<div id="page-shop" class="page">
+  <div class="shop-header">
+    <div class="shop-search-bar">
+      <div class="shop-search">
+        <span class="shop-search-icon">🔍</span>
+        <span>搜索商品</span>
+      </div>
+    </div>
+  </div>
+  <div class="shop-body">
+    <!-- 左侧分类 -->
+    <div class="category-nav" id="categoryNav">
+      <div class="category-item active" onclick="selectCategory(0, this)">热门推荐</div>
+      <div class="category-item" onclick="selectCategory(1, this)">农场直供</div>
+      <div class="category-item" onclick="selectCategory(2, this)">生鲜果蔬</div>
+      <div class="category-item" onclick="selectCategory(3, this)">日用百货</div>
+      <div class="category-item" onclick="selectCategory(4, this)">品质家电</div>
+      <div class="category-item" onclick="selectCategory(5, this)">餐饮美食</div>
+      <div class="category-item" onclick="selectCategory(6, this)">休闲娱乐</div>
+      <div class="category-item" onclick="selectCategory(7, this)">生活服务</div>
+      <div class="category-item" onclick="selectCategory(8, this)">旅游度假</div>
+    </div>
+    <!-- 右侧商品列表 -->
+    <div class="product-list" id="productList">
+      <div class="category-header">热门推荐</div>
+      <div class="shop-product-card">
+        <div class="shop-product-img" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;">🥬</div>
+        </div>
+        <div class="shop-product-info">
+          <div>
+            <div class="shop-product-name">有机小青菜 农场直供</div>
+            <div class="shop-product-desc">约500g | 当日采摘</div>
+          </div>
+          <div class="shop-product-bottom">
+            <div class="shop-product-price">¥12.8</div>
+            <button class="shop-add-btn" onclick="addToCart(event)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="shop-product-card">
+        <div class="shop-product-img" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;">🍊</div>
+        </div>
+        <div class="shop-product-info">
+          <div>
+            <div class="shop-product-name">阳光橙 精选A级 农场直发</div>
+            <div class="shop-product-desc">约2.5kg | 新鲜直达</div>
+          </div>
+          <div class="shop-product-bottom">
+            <div class="shop-product-price">¥29.9</div>
+            <button class="shop-add-btn" onclick="addToCart(event)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="shop-product-card">
+        <div class="shop-product-img" style="background:linear-gradient(135deg,#e3f2fd,#bbdefb)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;">🏄</div>
+        </div>
+        <div class="shop-product-info">
+          <div>
+            <div class="shop-product-name">山林溪室内冲浪 体验券</div>
+            <div class="shop-product-desc">平日票 | 限本人使用</div>
+          </div>
+          <div class="shop-product-bottom">
+            <div class="shop-product-price">¥98</div>
+            <button class="shop-add-btn" onclick="addToCart(event)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="shop-product-card">
+        <div class="shop-product-img" style="background:linear-gradient(135deg,#fce4ec,#f8bbd0)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;">♨️</div>
+        </div>
+        <div class="shop-product-info">
+          <div>
+            <div class="shop-product-name">日式温泉 成人票 含餐食</div>
+            <div class="shop-product-desc">成人票 | 价值128元套餐</div>
+          </div>
+          <div class="shop-product-bottom">
+            <div class="shop-product-price">¥168</div>
+            <button class="shop-add-btn" onclick="addToCart(event)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="shop-product-card">
+        <div class="shop-product-img" style="background:linear-gradient(135deg,#fff8e1,#ffecb3)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;">🥚</div>
+        </div>
+        <div class="shop-product-info">
+          <div>
+            <div class="shop-product-name">土鸡蛋 30枚装 农家散养</div>
+            <div class="shop-product-desc">30枚 | 农家直供</div>
+          </div>
+          <div class="shop-product-bottom">
+            <div class="shop-product-price">¥45</div>
+            <button class="shop-add-btn" onclick="addToCart(event)">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="shop-product-card">
+        <div class="shop-product-img" style="background:linear-gradient(135deg,#f3e5f5,#e1bee7)">
+          <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:40px;">🍯</div>
+        </div>
+        <div class="shop-product-info">
+          <div>
+            <div class="shop-product-name">纯天然蜂蜜 500g 百花蜜</div>
+            <div class="shop-product-desc">500g | 深山采集</div>
+          </div>
+          <div class="shop-product-bottom">
+            <div class="shop-product-price">¥68</div>
+            <button class="shop-add-btn" onclick="addToCart(event)">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 购物车页 ===== -->
+<div id="page-cart" class="page">
+  <div class="cart-header">
+    <div class="cart-title">购物车</div>
+    <div class="cart-edit" id="cartEditBtn" onclick="toggleCartEdit()">编辑</div>
+  </div>
+  <div class="cart-body">
+    <!-- 购物车不为空 -->
+    <div id="cartContent">
+      <div class="cart-store">
+        <div class="cart-store-header">
+          <div class="cart-checkbox checked" onclick="toggleStoreSelect(this)">✓</div>
+          <div class="cart-store-icon">🏪</div>
+          <div class="cart-store-name">江山汇自营</div>
+        </div>
+        <div class="cart-item">
+          <div class="cart-checkbox checked" onclick="toggleItemSelect(this)">✓</div>
+          <div class="cart-item-img" style="background:linear-gradient(135deg,#e8f5e9,#c8e6c9)">
+            <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;">🥬</div>
+          </div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">有机小青菜 约500g 当日采摘</div>
+            <div class="cart-item-sku">规格：500g</div>
+            <div class="cart-item-bottom">
+              <div class="cart-item-price">¥12.8</div>
+              <div class="cart-qty">
+                <div class="qty-btn" onclick="changeQty(this, -1)">−</div>
+                <div class="qty-num">1</div>
+                <div class="qty-btn" onclick="changeQty(this, 1)">+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cart-item">
+          <div class="cart-checkbox checked" onclick="toggleItemSelect(this)">✓</div>
+          <div class="cart-item-img" style="background:linear-gradient(135deg,#fff3e0,#ffe0b2)">
+            <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;">🍊</div>
+          </div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">阳光橙 精选A级 约2.5kg</div>
+            <div class="cart-item-sku">规格：2.5kg</div>
+            <div class="cart-item-bottom">
+              <div class="cart-item-price">¥29.9</div>
+              <div class="cart-qty">
+                <div class="qty-btn" onclick="changeQty(this, -1)">−</div>
+                <div class="qty-num">1</div>
+                <div class="qty-btn" onclick="changeQty(this, 1)">+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cart-store">
+        <div class="cart-store-header">
+          <div class="cart-checkbox" onclick="toggleStoreSelect(this)"></div>
+          <div class="cart-store-icon">🌿</div>
+          <div class="cart-store-name">普罗农场</div>
+        </div>
+        <div class="cart-item">
+          <div class="cart-checkbox" onclick="toggleItemSelect(this)"></div>
+          <div class="cart-item-img" style="background:linear-gradient(135deg,#fff8e1,#ffecb3)">
+            <div style="height:100%;display:flex;align-items:center;justify-content:center;font-size:36px;">🥚</div>
+          </div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">土鸡蛋 30枚装 农家散养</div>
+            <div class="cart-item-sku">规格：30枚</div>
+            <div class="cart-item-bottom">
+              <div class="cart-item-price">¥45</div>
+              <div class="cart-qty">
+                <div class="qty-btn" onclick="changeQty(this, -1)">−</div>
+                <div class="qty-num">2</div>
+                <div class="qty-btn" onclick="changeQty(this, 1)">+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 购物车为空 -->
+    <div class="cart-empty" id="cartEmpty" style="display:none;">
+      <div class="cart-empty-icon">🛒</div>
+      <div class="cart-empty-text">购物车是空的</div>
+      <div class="cart-empty-btn" onclick="switchTab('shop')">去逛逛</div>
+    </div>
+  </div>
+
+  <!-- 底部结算栏 -->
+  <div class="cart-footer" id="cartFooter">
+    <div class="cart-footer-left">
+      <div class="cart-footer-checkbox checked" onclick="toggleAllSelect(this)" id="allSelectBtn">✓</div>
+      <div>
+        <div class="cart-total-text">合计</div>
+        <div class="cart-total-price">¥87.6</div>
+      </div>
+    </div>
+    <div class="cart-checkout-btn">去结算 (3)</div>
+  </div>
+</div>
+
+<!-- ===== 服务页（参考DeepSeek风格） ===== -->
+<div id="page-service" class="page">
+  <div class="service-header">
+    <div class="service-title-row">
+      <div class="service-title">✨ 服务板块</div>
+    </div>
+  </div>
+  <div class="service-body">
+    <!-- 山林溪 Banner -->
+    <div class="service-banner" onclick="showShanlinxi()">
+      <div class="service-banner-icon">🏞️</div>
+      <div class="service-banner-info">
+        <div class="service-banner-title">山林溪 · 自然生活节</div>
+        <div class="service-banner-desc">室内冲浪 · 日式温泉 · 特色餐饮 · 精品民宿 · 4月迎春开放</div>
+      </div>
+      <div class="service-banner-arrow">›</div>
+    </div>
+
+    <!-- 模块1: 房产置业（远景经纪） -->
+    <div class="service-category">
+      <div class="category-header">
+        <span class="category-header-icon">🏡</span>
+        房产置业
+      </div>
+      <div class="category-items">
+        <div class="cat-item" onclick="openPlatform(0)">
+          <span class="cat-item-icon">🏢</span>
+          远景经纪·租售
+        </div>
+        <div class="cat-item" onclick="openPlatform(0)">
+          <span class="cat-item-icon">🔑</span>
+          新房委托
+        </div>
+        <div class="cat-item" onclick="openPlatform(0)">
+          <span class="cat-item-icon">🏪</span>
+          商业租赁
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块2: 农场生鲜（普罗农场） -->
+    <div class="service-category">
+      <div class="category-header">
+        <span class="category-header-icon">🌱</span>
+        农场生鲜
+      </div>
+      <div class="category-items">
+        <div class="cat-item" onclick="openPlatform(1)">
+          <span class="cat-item-icon">🥬</span>
+          普罗农场·时令蔬菜
+        </div>
+        <div class="cat-item" onclick="openPlatform(1)">
+          <span class="cat-item-icon">🍎</span>
+          有机水果
+        </div>
+        <div class="cat-item" onclick="openPlatform(1)">
+          <span class="cat-item-icon">🚚</span>
+          农场宅配
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块3: 物业生活（普罗邨） -->
+    <div class="service-category">
+      <div class="category-header">
+        <span class="category-header-icon">🔧</span>
+        物业生活
+      </div>
+      <div class="category-items">
+        <div class="cat-item" onclick="openPlatform(2)">
+          <span class="cat-item-icon">🔧</span>
+          物业报修
+        </div>
+        <div class="cat-item" onclick="openPlatform(2)">
+          <span class="cat-item-icon">👥</span>
+          邻里社群
+        </div>
+        <div class="cat-item" onclick="openPlatform(2)">
+          <span class="cat-item-icon">📄</span>
+          在线缴费
+        </div>
+        <div class="cat-item" onclick="openPlatform(2)">
+          <span class="cat-item-icon">🚗</span>
+          停车服务
+        </div>
+        <div class="cat-item" onclick="openPlatform(2)">
+          <span class="cat-item-icon">🔑</span>
+          门禁管理
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块4: 社区团购（普罗臻选） -->
+    <div class="service-category">
+      <div class="category-header">
+        <span class="category-header-icon">🛒</span>
+        社区团购
+      </div>
+      <div class="category-items">
+        <div class="cat-item" onclick="openPlatform(3)">
+          <span class="cat-item-icon">📦</span>
+          今日团购
+        </div>
+        <div class="cat-item" onclick="openPlatform(3)">
+          <span class="cat-item-icon">🔥</span>
+          爆款推荐
+        </div>
+        <div class="cat-item" onclick="openPlatform(3)">
+          <span class="cat-item-icon">❤️</span>
+          团长服务
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块5: 活动票务（WAN友引力） -->
+    <div class="service-category">
+      <div class="category-header">
+        <span class="category-header-icon">🎫</span>
+        活动票务
+      </div>
+      <div class="category-items">
+        <div class="cat-item" onclick="openPlatform(5)">
+          <span class="cat-item-icon">🎵</span>
+          山野音乐节
+        </div>
+        <div class="cat-item" onclick="openPlatform(5)">
+          <span class="cat-item-icon">👶</span>
+          亲子演出
+        </div>
+        <div class="cat-item" onclick="openPlatform(5)">
+          <span class="cat-item-icon">📅</span>
+          周末市集
+        </div>
+      </div>
+    </div>
+
+    <!-- 模块6: 江山汇自营商业 -->
+    <div class="service-category">
+      <div class="category-header">
+        <span class="category-header-icon">✨</span>
+        江山汇·臻选优惠
+      </div>
+      <div class="category-items">
+        <div class="cat-item" onclick="openPlatform(4)">
+          <span class="cat-item-icon">🏨</span>
+          YUN酒店
+        </div>
+        <div class="cat-item" onclick="openPlatform(4)">
+          <span class="cat-item-icon">🍃</span>
+          蔬打轻食
+        </div>
+        <div class="cat-item" onclick="openPlatform(4)">
+          <span class="cat-item-icon">🍵</span>
+          涵函茶饮
+        </div>
+        <div class="cat-item" onclick="openPlatform(4)">
+          <span class="cat-item-icon">💰</span>
+          我的钱包
+        </div>
+        <div class="cat-item" onclick="openPlatform(4)">
+          <span class="cat-item-icon">🎫</span>
+          优惠券
+        </div>
+        <div class="cat-item" onclick="switchTab('cart')">
+          <span class="cat-item-icon">🛒</span>
+          购物车
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 我的页 ===== -->
+<div id="page-profile" class="page">
+  <div class="profile-header">
+    <div class="profile-top">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-info">
+        <div class="profile-name">江山万里业主</div>
+        <div class="profile-id">ID: 88888888</div>
+      </div>
+    </div>
+    <!-- 会员卡片 -->
+    <div class="member-card">
+      <div class="member-icon">⭐</div>
+      <div class="member-info">
+        <div class="member-name">江山汇·银卡会员</div>
+        <div class="member-desc">畅享全平台积分优惠</div>
+      </div>
+      <div class="member-btn">了解更多</div>
+    </div>
+  </div>
+
+  <!-- 钱包快捷入口 -->
+  <div style="display:flex;gap:10px;padding:12px 16px;background:#fff;margin:12px 16px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+    <div style="flex:1;text-align:center;cursor:pointer;" onclick="showWallet()">
+      <div style="font-size:20px;margin-bottom:4px;">💰</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">余额</div>
+      <div style="font-size:15px;font-weight:600;color:var(--text);">¥1,280.00</div>
+    </div>
+    <div style="width:1px;background:var(--border);"></div>
+    <div style="flex:1;text-align:center;cursor:pointer;" onclick="showWallet()">
+      <div style="font-size:20px;margin-bottom:4px;">🎯</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">积分</div>
+      <div style="font-size:15px;font-weight:600;color:var(--text);">3,560</div>
+    </div>
+    <div style="width:1px;background:var(--border);"></div>
+    <div style="flex:1;text-align:center;cursor:pointer;" onclick="showWallet()">
+      <div style="font-size:20px;margin-bottom:4px;">🎫</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:2px;">优惠券</div>
+      <div style="font-size:15px;font-weight:600;color:var(--text);">5张</div>
+    </div>
+  </div>
+
+  <!-- 订单入口 -->
+  <div class="order-section" onclick="showOrderList()">
+    <div class="order-title">
+      我的订单
+      <span class="order-more">›</span>
+    </div>
+    <div class="order-icons">
+      <div class="order-icon-item">
+        <div class="order-icon">💳</div>
+        <div class="order-icon-name">待付款</div>
+        <div class="order-badge">1</div>
+      </div>
+      <div class="order-icon-item">
+        <div class="order-icon">📦</div>
+        <div class="order-icon-name">待发货</div>
+        <div class="order-badge">2</div>
+      </div>
+      <div class="order-icon-item">
+        <div class="order-icon">🚚</div>
+        <div class="order-icon-name">待收货</div>
+        <div class="order-badge">1</div>
+      </div>
+      <div class="order-icon-item">
+        <div class="order-icon">⭐</div>
+        <div class="order-icon-name">待评价</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 功能列表（与原版保持一致） -->
+  <div class="func-section">
+    <div class="func-item" onclick="openPlatform(4)">
+      <div class="func-icon" style="background:#fff8e6">📍</div>
+      <div class="func-info">
+        <div class="func-name">地址管理</div>
+      </div>
+      <div class="func-arrow">›</div>
+    </div>
+    <div class="func-item" onclick="openPlatform(4)">
+      <div class="func-icon" style="background:#f0f8ff">🎫</div>
+      <div class="func-info">
+        <div class="func-name">礼券中心</div>
+      </div>
+      <div class="func-arrow">›</div>
+    </div>
+    <div class="func-item" onclick="openPlatform(4)">
+      <div class="func-icon" style="background:#fff0f0">💬</div>
+      <div class="func-info">
+        <div class="func-name">建议反馈</div>
+      </div>
+      <div class="func-arrow">›</div>
+    </div>
+    <div class="func-item" onclick="openPlatform(4)">
+      <div class="func-icon" style="background:#f0fff0">🏅</div>
+      <div class="func-info">
+        <div class="func-name">获得记录</div>
+      </div>
+      <div class="func-arrow">›</div>
+    </div>
+    <div class="func-item" onclick="openPlatform(4)">
+      <div class="func-icon" style="background:#e8eaf6">📞</div>
+      <div class="func-info">
+        <div class="func-name">联系客服</div>
+      </div>
+      <div class="func-arrow">›</div>
+    </div>
+    <div class="func-item" onclick="openPlatform(4)">
+      <div class="func-icon" style="background:#f5f5f5">⚙️</div>
+      <div class="func-info">
+        <div class="func-name">设置</div>
+      </div>
+      <div class="func-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- 全域服务感知提示（简洁展示，不做独立栏目） -->
+  <div style="margin:0 16px 12px;padding:12px 16px;background:linear-gradient(135deg,#f0f8f0,#e8f5e9);border-radius:12px;display:flex;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span style="font-size:12px;background:#2b5e3b;color:#fff;padding:3px 8px;border-radius:10px;">✓ 余额通用</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span style="font-size:12px;background:#2b5e3b;color:#fff;padding:3px 8px;border-radius:10px;">✓ 积分通用</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span style="font-size:12px;background:#ff9500;color:#fff;padding:3px 8px;border-radius:10px;">📍 地址共享</span>
+    </div>
+  </div>
+
+  <div style="height:20px"></div>
+</div>
+
+<!-- ===== 钱包 Modal ===== -->
+<div class="modal-overlay" id="walletModal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">我的钱包</div>
+      <div class="modal-close" onclick="closeModal('walletModal')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="wallet-panel">
+        <div class="wallet-balance">
+          <span class="wallet-symbol">¥</span>
+          <span class="wallet-amount">1,280.00</span>
+        </div>
+        <div class="wallet-label">账户余额</div>
+        <div class="wallet-actions">
+          <div class="wallet-btn wallet-btn-primary">充值</div>
+          <div class="wallet-btn wallet-btn-secondary">提现</div>
+        </div>
+      </div>
+      <div class="wallet-cards">
+        <div class="wallet-card">
+          <div class="wallet-card-icon">🎯</div>
+          <div class="wallet-card-label">可用积分</div>
+          <div class="wallet-card-value">3,560</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-card-icon">🎫</div>
+          <div class="wallet-card-label">优惠券</div>
+          <div class="wallet-card-value">5张</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-card-icon">💳</div>
+          <div class="wallet-card-label">江山积分</div>
+          <div class="wallet-card-value">580</div>
+        </div>
+        <div class="wallet-card">
+          <div class="wallet-card-icon">🏦</div>
+          <div class="wallet-card-label">银行卡</div>
+          <div class="wallet-card-value">2张</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 平台详情 Modal ===== -->
+<div class="modal-overlay" id="platformModal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title" id="platformModalTitle">平台详情</div>
+      <div class="modal-close" onclick="closeModal('platformModal')">×</div>
+    </div>
+    <div class="modal-body">
+      <div class="platform-detail">
+        <div class="platform-hero">
+          <div class="platform-hero-icon" id="platformIcon" style="background:linear-gradient(135deg,#1a1a2e,#16213e)">💎</div>
+          <div class="platform-hero-info">
+            <div class="platform-hero-name" id="platformName">江山汇</div>
+            <div class="platform-hero-desc" id="platformDesc">江万自营商业及优惠服务主平台</div>
+          </div>
+        </div>
+        <div class="platform-features" id="platformFeatures">
+          <!-- 动态填充 -->
+        </div>
+        <div class="platform-jump-btn" id="platformJumpBtn" onclick="jumpToMiniProgram()">
+          跳转至小程序
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== 平台数据 =====
+const platforms = [
+  {
+    name: '远景经纪',
+    icon: '🏢',
+    color: 'linear-gradient(135deg,#2a4a7a,#3a6aaa)',
+    desc: '江山万里楼盘租赁与出售服务',
+    features: ['楼盘租售', '房屋托管', '装修服务', 'VIP带看'],
+    appId: 'wxxxxx0001'
+  },
+  {
+    name: '普罗农场',
+    icon: '🌿',
+    color: 'linear-gradient(135deg,#1a5a3a,#2a8a5a)',
+    desc: '农场自营及精选生鲜电商平台',
+    features: ['有机蔬菜', '水果生鲜', '禽蛋肉类', '配送到家'],
+    appId: 'wxxxxx0002'
+  },
+  {
+    name: '普罗邨',
+    icon: '🏡',
+    color: 'linear-gradient(135deg,#3a2a6a,#5a4a9a)',
+    desc: '江万小区业主物业服务及生活社区',
+    features: ['物业缴费', '报事报修', '停车服务', '邻里互动'],
+    appId: 'wxxxxx0003'
+  },
+  {
+    name: '普罗臻选',
+    icon: '🎁',
+    color: 'linear-gradient(135deg,#7a5a2a,#aa7a3a)',
+    desc: '优质生活用品社区团购',
+    features: ['严选好物', '社区团购', '限时秒杀', '团长招募'],
+    appId: 'wxxxxx0004'
+  },
+  {
+    name: '江山汇',
+    icon: '💎',
+    color: 'linear-gradient(135deg,#8a6a2a,#caa84a)',
+    desc: '江万自营商业及优惠服务主平台',
+    features: ['余额通用', '积分通用', '地址共享', '优惠券', '客服中心'],
+    appId: 'wxxxxx0005'
+  },
+  {
+    name: 'WAN友引力',
+    icon: '🎭',
+    color: 'linear-gradient(135deg,#7a2a2a,#aa4a4a)',
+    desc: '活动和票务管理平台',
+    features: ['活动发布', '票务预订', '活动签到', '精彩回顾'],
+    appId: 'wxxxxx0006'
+  }
+];
+
+// ===== Banner 轮播 =====
+let currentBanner = 0;
+const bannerCount = 3;
+function goBanner(idx) {
+  currentBanner = idx;
+  document.getElementById('bannerTrack').style.transform = `translateX(-${idx * 100}%)`;
+  document.querySelectorAll('.banner-dot').forEach((d, i) => {
+    d.classList.toggle('active', i === idx);
+  });
+}
+setInterval(() => {
+  goBanner((currentBanner + 1) % bannerCount);
+}, 4000);
+
+// ===== Tab 切换 =====
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  document.getElementById(`page-${tab}`).classList.add('active');
+  document.querySelectorAll('.tab-item')[tab === 'home' ? 0 : tab === 'shop' ? 1 : tab === 'service' ? 2 : tab === 'cart' ? 3 : 4].classList.add('active');
+}
+
+// ===== 商城分类 =====
+const categoryProducts = [
+  { name: '热门推荐', products: ['有机小青菜', '阳光橙', '山林溪冲浪券', '日式温泉票'] },
+  { name: '农场直供', products: ['有机蔬菜', '新鲜水果', '散养鸡蛋', '蜂蜜'] },
+  { name: '生鲜果蔬', products: ['蔬菜套装', '进口水果', '新鲜肉类'] },
+];
+function selectCategory(idx, el) {
+  document.querySelectorAll('.category-item').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ===== 购物车交互 =====
+function toggleCartEdit() {
+  const btn = document.getElementById('cartEditBtn');
+  btn.textContent = btn.textContent === '编辑' ? '完成' : '编辑';
+}
+function toggleStoreSelect(el) {
+  el.classList.toggle('checked');
+  const checked = el.classList.contains('checked');
+  el.closest('.cart-store').querySelectorAll('.cart-item .cart-checkbox').forEach(c => {
+    checked ? c.classList.add('checked') : c.classList.remove('checked');
+    c.textContent = checked ? '✓' : '';
+  });
+  updateTotal();
+}
+function toggleItemSelect(el) {
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+  updateTotal();
+}
+function toggleAllSelect(el) {
+  el.classList.toggle('checked');
+  const checked = el.classList.contains('checked');
+  el.textContent = checked ? '✓' : '';
+  document.querySelectorAll('.cart-checkbox, .cart-footer-checkbox').forEach(c => {
+    c.classList.add('checked');
+    c.textContent = '✓';
+  });
+  if (!checked) {
+    document.querySelectorAll('.cart-checkbox, .cart-footer-checkbox').forEach(c => {
+      c.classList.remove('checked');
+      c.textContent = '';
+    });
+  }
+  updateTotal();
+}
+function changeQty(el, delta) {
+  const numEl = el.parentElement.querySelector('.qty-num');
+  let num = parseInt(numEl.textContent) + delta;
+  if (num < 1) num = 1;
+  numEl.textContent = num;
+  updateTotal();
+}
+function addToCart(e) {
+  e.stopPropagation();
+  // 震动反馈（模拟）
+  e.target.style.transform = 'scale(1.3)';
+  setTimeout(() => e.target.style.transform = '', 150);
+  alert('已加入购物车');
+}
+function updateTotal() {
+  // 简化计算
+  document.querySelector('.cart-total-price').textContent = '¥87.6';
+}
+
+// ===== Modal =====
+function showWallet() {
+  document.getElementById('walletModal').classList.add('active');
+}
+function showCart() {
+  switchTab('cart');
+}
+function showOrderList() {
+  switchTab('cart');
+}
+function showSearch() {
+  alert('搜索功能');
+}
+function showShanlinxi() {
+  alert('山林溪文旅度假区详情页');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+}
+function openPlatform(idx) {
+  const p = platforms[idx];
+  document.getElementById('platformModalTitle').textContent = p.name;
+  document.getElementById('platformIcon').textContent = p.icon;
+  document.getElementById('platformIcon').style.background = p.color;
+  document.getElementById('platformName').textContent = p.name;
+  document.getElementById('platformDesc').textContent = p.desc;
+  const featuresEl = document.getElementById('platformFeatures');
+  featuresEl.innerHTML = p.features.map(f => `
+    <div class="platform-feature">
+      <div class="platform-feature-icon">•</div>
+      <div class="platform-feature-name">${f}</div>
+    </div>
+  `).join('');
+  document.getElementById('platformModal').classList.add('active');
+}
+function jumpToMiniProgram() {
+  alert('调用 wx.navigateToMiniProgram 跳转至对应小程序');
+}
+// 点击遮罩关闭
+document.querySelectorAll('.modal-overlay').forEach(modal => {
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal(modal.id);
+  });
+});
+</script>
+</body>
+</html>
